@@ -51,7 +51,7 @@ export function mapAuthError(err) {
 
 // Admin username/ID alias -> Firebase Auth email (NO password is ever stored here!)
 const USERNAME_ALIASES = {
-  'ajay-aerx': 'ajay@gmail.com',
+  'ajay-aerx': 'ajaykm5500@gmail.com',
 };
 
 export function resolveLoginEmail(identifier) {
