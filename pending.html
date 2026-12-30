@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Status — AERX WATER</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/aerx-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+</head>
+<body>
+  <div class="status-page-shell">
+    <div class="status-card">
+      <div style="display:flex; justify-content:center; margin-bottom:1.5rem;">
+        <img src="./assets/images/aerx-logo.svg" alt="AERX WATER" height="44">
+      </div>
+
+      <div class="status-icon-wrap" id="status-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+
+      <span class="badge badge-orange" id="status-badge"><span class="badge-dot pulse"></span>Pending Approval</span>
+      <h1 style="font-size:1.65rem; margin:0.9rem 0 0.55rem;" id="status-title">Awaiting Administrator Approval</h1>
+      <p style="color:var(--text-secondary); font-size:0.94rem; margin-bottom:1.5rem;" id="status-desc">
+        Your registration has been submitted securely. Pending accounts cannot access live telemetry or device controls until an administrator approves your request.
+      </p>
+
+      <div class="info-note" style="text-align:left; margin-bottom:1.5rem;">
+        <div><strong>Account:</strong> <span id="acct-name">—</span></div>
+        <div><strong>Email:</strong> <span id="acct-email" class="mono">—</span></div>
+        <div><strong>Status Listener:</strong> <span style="color:var(--aqua);">Real-time active (auto-redirects when approved)</span></div>
+      </div>
+
+      <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.75rem;">
+        <button type="button" class="btn btn-secondary" id="refresh-btn">Check Status Now</button>
+        <button type="button" class="btn btn-ghost" id="logout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { resolveSession, watchApprovalStatus, logoutUser } from './assets/js/auth.js';
+
+    const iconWrap = document.getElementById('status-icon');
+    const badge = document.getElementById('status-badge');
+    const title = document.getElementById('status-title');
+    const desc = document.getElementById('status-desc');
+    const nameEl = document.getElementById('acct-name');
+    const emailEl = document.getElementById('acct-email');
+
+    function renderStatus(st) {
+      if (st === 'approved') {
+        iconWrap.className = 'status-icon-wrap approved';
+        badge.className = 'badge badge-green';
+        badge.innerHTML = '<span class="badge-dot"></span>Approved';
+        title.textContent = 'Access Approved!';
+        desc.textContent = 'Redirecting you to the AERX WATER dashboard...';
+        setTimeout(() => { window.location.href = './dashboard.html'; }, 700);
+      } else if (st === 'rejected' || st === 'disabled') {
+        iconWrap.className = 'status-icon-wrap rejected';
+        badge.className = 'badge badge-red';
+        badge.innerHTML = `<span class="badge-dot"></span>${st === 'rejected' ? 'Rejected' : 'Account Disabled'}`;
+        title.textContent = st === 'rejected' ? 'Registration Not Approved' : 'Account Disabled';
+        desc.textContent = st === 'rejected'
+          ? 'Your request was declined by an administrator. Contact your AERX WATER system admin if you believe this is an error.'
+          : 'Your account has been disabled by an administrator. You cannot access device controls while disabled.';
+      } else {
+        iconWrap.className = 'status-icon-wrap';
+        badge.className = 'badge badge-orange';
+        badge.innerHTML = '<span class="badge-dot pulse"></span>Pending Approval';
+      }
+    }
+
+    const session = await resolveSession({ requireRole: 'any' });
+    nameEl.textContent = session.name || 'Operator';
+    emailEl.textContent = session.email || '—';
+    renderStatus(session.status);
+
+    watchApprovalStatus(session.uid, (newStatus) => {
+      renderStatus(newStatus);
+    });
+
+    document.getElementById('refresh-btn').addEventListener('click', () => window.location.reload());
+    document.getElementById('logout-btn').addEventListener('click', () => logoutUser());
+  </script>
+</body>
+</html>

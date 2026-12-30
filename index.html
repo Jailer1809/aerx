@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERX WATER — Beyond Nature Limit | Atmospheric Water IoT Platform</title>
+  <meta name="description" content="AERX WATER is an intelligent refrigeration-based Atmospheric Water Collection System with real-time ESP32 monitoring, automated compressor control, and secure multi-user access.">
+  <link rel="icon" type="image/svg+xml" href="./assets/images/aerx-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+</head>
+<body>
+  <canvas id="atmos-canvas" class="atmos-canvas" aria-hidden="true"></canvas>
+
+  <!-- Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="./index.html" class="brand" aria-label="AERX WATER Home">
+        <img src="./assets/images/aerx-logo.svg" alt="AERX WATER — Beyond Nature Limit">
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#features">Capabilities</a></li>
+        <li><a href="#automation">Control Cycle</a></li>
+        <li><a href="#hardware">Hardware</a></li>
+        <li><a href="#security">Security</a></li>
+      </ul>
+
+      <div class="nav-actions" id="nav-actions">
+        <a href="./login.html" class="btn btn-ghost btn-sm">Sign In</a>
+        <a href="./register.html" class="btn btn-primary btn-sm">Request Access</a>
+      </div>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">
+            <span class="badge-dot pulse" style="background: var(--cyan); color: var(--cyan);"></span>
+            Beyond Nature Limit
+          </div>
+          <h1 class="hero-title">
+            Atmospheric Water.<br>
+            <span class="gradient-text">Engineered in Real Time.</span>
+          </h1>
+          <p class="hero-subtitle">
+            Monitor condensation temperatures, orchestrate autonomous ESP32 refrigeration cycles, and command three precision relay channels with hardware-verified acknowledgements and role-based security.
+          </p>
+          <div class="hero-cta">
+            <a href="./register.html" class="btn btn-primary btn-lg">
+              Get Operator Access
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="./login.html" class="btn btn-secondary btn-lg">Open Control Console</a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hero-metric-val">4-State</div>
+              <div class="hero-metric-lbl">On-Device ESP32 FSM</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">3-CH</div>
+              <div class="hero-metric-lbl">Verified Relay Control</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">Spark $0</div>
+              <div class="hero-metric-lbl">Firebase &amp; Vercel Ready</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-console" aria-label="AERX WATER system architecture preview">
+            <div class="console-head">
+              <span class="console-title">DEVICE // AERX_001 • SPEC PREVIEW</span>
+              <span class="badge badge-cyan"><span class="badge-dot pulse"></span>Live Architecture</span>
+            </div>
+            <div class="condenser-graphic">
+              <div class="orbital-ring"></div>
+              <div class="orbital-ring orbital-ring-inner"></div>
+              <div class="core-readout">
+                <div class="core-readout-label">DS18B20 Probe</div>
+                <div class="core-readout-val">-20.0°</div>
+                <div class="core-readout-sub">Example Threshold</div>
+              </div>
+            </div>
+            <div class="console-rows">
+              <div class="console-mini">
+                <div class="console-mini-lbl">Relay 1 • Compressor</div>
+                <div class="console-mini-val" style="color: var(--status-green);">AUTO + PIN LOCK</div>
+              </div>
+              <div class="console-mini">
+                <div class="console-mini-lbl">Relay 2 • Water Pump</div>
+                <div class="console-mini-val" style="color: var(--status-blue);">MANUAL + TIMEOUT</div>
+              </div>
+              <div class="console-mini">
+                <div class="console-mini-lbl">Relay 3 • 12V Fan</div>
+                <div class="console-mini-val" style="color: var(--aqua);">MANUAL CONTROL</div>
+              </div>
+              <div class="console-mini">
+                <div class="console-mini-lbl">Command Sync</div>
+                <div class="console-mini-val" style="color: var(--cyan);">ACK VERIFIED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Core Capabilities</div>
+          <h2 class="section-title">Precision Telemetry &amp; Hardware Safety</h2>
+          <p class="section-desc">Built from the silicon up for reliable atmospheric moisture harvesting — even when Wi-Fi drops or browsers close.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+            </div>
+            <h3>DS18B20 Live Sensing</h3>
+            <p>Asynchronous 1-Wire temperature acquisition with 4.7K pull-up, power-on glitch filtering, disconnect detection, and automatic fail-safe compressor shutdown.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10Z"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3>Autonomous Edge Control</h3>
+            <p>The entire 4-state cooling cycle executes on the ESP32 using non-blocking <code class="mono">millis()</code> timers — never relying on open browser tabs.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            <h3>Confirmed Relay ACKs</h3>
+            <p>Every ON/OFF command carries a unique command ID and expiration window. The dashboard only displays ON after the ESP32 confirms the physical relay state.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Admin-Approved Multi-User</h3>
+            <p>New registrants stay in pending approval until verified by an administrator. Firebase custom claims and strict RTDB security rules block unauthorized access.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <h3>Analytics &amp; Cycle Logs</h3>
+            <p>Interactive temperature trends against your configured threshold, complete cycle duration logs, alert acknowledgement, and one-click CSV exports.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h3>Smart Buzzer Patterns</h3>
+            <p>Short non-blocking acoustic patterns alert operators on threshold hits, cycle transitions, sensor faults, offline loss, and emergency stops.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-State Machine -->
+    <section class="section" id="automation">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">Autonomous Refrigeration Engine</div>
+          <h2 class="section-title">Four-State Compressor Control Loop</h2>
+          <p class="section-desc">Hardware-enforced minimum OFF duration prevents short-cycling and protects compressor windings in both automatic and manual modes.</p>
+        </div>
+
+        <div class="fsm-strip">
+          <div class="fsm-step reveal">
+            <div class="fsm-num">STATE 01</div>
+            <h3>IDLE</h3>
+            <p>Continuously samples the DS18B20 sensor and waits until the configured temperature threshold is satisfied. Triggers a short buzzer chime and logs the event.</p>
+          </div>
+          <div class="fsm-step reveal">
+            <div class="fsm-num">STATE 02</div>
+            <h3>COOLING</h3>
+            <p>Energizes Relay 1 (Compressor) and runs the configurable ON countdown timer locally on the ESP32 while publishing remaining seconds in real time.</p>
+          </div>
+          <div class="fsm-step reveal">
+            <div class="fsm-num">STATE 03</div>
+            <h3>DRAINING / REST</h3>
+            <p>De-energizes the compressor relay and runs the configurable OFF countdown timer so condensed atmospheric water drains cleanly from the coil.</p>
+          </div>
+          <div class="fsm-step reveal">
+            <div class="fsm-num">STATE 04</div>
+            <h3>RESTART</h3>
+            <p>Re-evaluates coil temperature and minimum OFF safety lock. If cooling is still needed, starts the next cycle; otherwise returns cleanly to IDLE.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware & Security -->
+    <section class="section" id="hardware">
+      <div class="container">
+        <div class="specs-grid">
+          <div class="specs-panel reveal">
+            <div class="section-kicker">Hardware Stack</div>
+            <h3>ESP32 Reference Bill of Materials</h3>
+            <div class="spec-list">
+              <div class="spec-item"><span class="spec-key">Microcontroller</span><span class="spec-val">ESP32 DevKit V1</span></div>
+              <div class="spec-item"><span class="spec-key">Temperature Sensor</span><span class="spec-val">DS18B20 + 4.7KΩ Pull-Up</span></div>
+              <div class="spec-item"><span class="spec-key">Relay Channel 1</span><span class="spec-val">Compressor (Auto / PIN Manual)</span></div>
+              <div class="spec-item"><span class="spec-key">Relay Channel 2</span><span class="spec-val">Water Pump (Manual + Timeout)</span></div>
+              <div class="spec-item"><span class="spec-key">Relay Channel 3</span><span class="spec-val">12V Cooling Fan (Manual)</span></div>
+              <div class="spec-item"><span class="spec-key">Alert Transducer</span><span class="spec-val">Active Piezo Buzzer</span></div>
+            </div>
+          </div>
+
+          <div class="specs-panel reveal" id="security">
+            <div class="section-kicker">Defense in Depth</div>
+            <h3>Production Security Architecture</h3>
+            <div class="spec-list">
+              <div class="spec-item"><span class="spec-key">Authentication</span><span class="spec-val">Firebase Auth Email/Password</span></div>
+              <div class="spec-item"><span class="spec-key">Admin Role Enforcement</span><span class="spec-val">Custom Claim (auth.token.admin)</span></div>
+              <div class="spec-item"><span class="spec-key">Device Identity</span><span class="spec-val">Scoped deviceId Claim</span></div>
+              <div class="spec-item"><span class="spec-key">Manual Compressor PIN</span><span class="spec-val">Hardware SHA-256 Verified</span></div>
+              <div class="spec-item"><span class="spec-key">Database Rules</span><span class="spec-val">Strict Validation &amp; No Public Read</span></div>
+              <div class="spec-item"><span class="spec-key">Fail-Safe Recovery</span><span class="spec-val">NVS Config + Min-OFF Lock</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-band reveal">
+          <h2>Ready to Monitor Beyond Nature Limit?</h2>
+          <p>Request an approved operator account or sign in as administrator to configure thresholds, approve users, and supervise live hardware telemetry.</p>
+          <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.85rem;">
+            <a href="./register.html" class="btn btn-primary btn-lg">Create Account</a>
+            <a href="./login.html" class="btn btn-secondary btn-lg">Sign In to Portal</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <img src="./assets/images/aerx-favicon.svg" alt="" width="24" height="24">
+        <span><strong>AERX WATER</strong> — Beyond Nature Limit</span>
+      </div>
+      <div>Atmospheric Water Collection IoT Platform • Firebase &amp; Vercel Ready</div>
+    </div>
+  </footer>
+
+  <script src="./assets/js/landing.js"></script>
+</body>
+</html>

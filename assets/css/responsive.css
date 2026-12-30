@@ -1,0 +1,121 @@
+/* ============================================================================
+   AERX WATER — Responsive Breakpoints
+   ============================================================================ */
+
+@media (max-width: 1180px) {
+  .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-asym {
+    grid-template-columns: 1fr;
+  }
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fsm-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero-grid,
+  .specs-grid,
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-aside {
+    display: none;
+  }
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.75);
+  }
+  .main-area {
+    margin-left: 0;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.2rem 1.5rem;
+    background: rgba(4, 11, 24, 0.97);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-links.open {
+    display: flex;
+  }
+  .nav-toggle {
+    display: inline-flex;
+  }
+  .nav-actions {
+    display: none;
+  }
+  .nav-actions.open {
+    display: flex;
+    padding: 0 1.5rem 1.2rem;
+    background: rgba(4, 11, 24, 0.97);
+    position: absolute;
+    top: calc(100% + 145px);
+    left: 0;
+    right: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    width: calc(100% - 1.5rem);
+  }
+  .hero {
+    padding: 3.4rem 0 2.8rem;
+  }
+  .hero-metrics {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .kpi-grid,
+  .grid-2,
+  .grid-3,
+  .features-grid,
+  .fsm-strip,
+  .settings-grid,
+  .state-pipeline {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: 0.75rem 1rem;
+  }
+  .clock-pill {
+    display: none;
+  }
+  .content-wrap {
+    padding: 1rem 1rem 2.5rem;
+  }
+  .panel {
+    padding: 1.05rem;
+  }
+  .relay-actions {
+    grid-template-columns: 1fr;
+  }
+  .estop-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .auth-card {
+    padding: 1.6rem;
+  }
+}

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Access — AERX WATER</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/aerx-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-aside">
+      <a href="./index.html" class="brand">
+        <img src="./assets/images/aerx-logo.svg" alt="AERX WATER">
+      </a>
+      <div class="auth-aside-content">
+        <div class="section-kicker">Controlled Onboarding</div>
+        <h1>Request Operator Account</h1>
+        <p>Every newly registered user starts in <strong style="color:var(--status-orange);">Pending Approval</strong>. An administrator reviews and approves accounts before dashboard or relay controls unlock.</p>
+        <ul class="auth-points">
+          <li><span class="dot"></span>Unique Firebase UID per registered user</li>
+          <li><span class="dot"></span>Pending &amp; rejected users blocked by DB rules</li>
+          <li><span class="dot"></span>No self-assigned admin roles allowed</li>
+          <li><span class="dot"></span>Instant dashboard unlock upon approval</li>
+        </ul>
+      </div>
+      <div style="font-size:0.8rem; color:var(--text-muted);">AERX WATER • Beyond Nature Limit</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div style="margin-bottom:1.1rem; display:flex; align-items:center; justify-content:space-between;">
+          <a href="./index.html" style="font-size:0.82rem; color:var(--text-secondary);">← Back to Home</a>
+          <span class="badge badge-cyan" id="mode-indicator">Checking...</span>
+        </div>
+
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Register for AERX WATER dashboard access.</p>
+
+        <div id="config-banner" class="config-banner hidden"></div>
+        <div id="reg-error" class="form-error" role="alert"></div>
+
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name</label>
+            <input class="form-input" type="text" id="name" name="name" autocomplete="name" placeholder="Maya Patel" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input class="form-input" type="email" id="email" name="email" autocomplete="email" placeholder="operator@example.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-input" type="password" id="password" name="password" autocomplete="new-password" placeholder="Minimum 6 characters" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirm">Confirm Password</label>
+            <input class="form-input" type="password" id="confirm" name="confirm" autocomplete="new-password" placeholder="Re-enter password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Submit Registration</button>
+        </form>
+
+        <div class="auth-footer">
+          Already registered? <a href="./login.html"><strong>Sign In</strong></a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { getActiveRuntimeMode, setSimulatorMode } from './assets/js/firebase-config.js';
+    import { registerUser, mapAuthError } from './assets/js/auth.js';
+
+    const form = document.getElementById('register-form');
+    const errorEl = document.getElementById('reg-error');
+    const submitBtn = document.getElementById('reg-submit');
+    const banner = document.getElementById('config-banner');
+    const modeIndicator = document.getElementById('mode-indicator');
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.add('visible');
+    }
+
+    const mode = getActiveRuntimeMode();
+    if (mode === 'firebase') {
+      modeIndicator.textContent = 'Firebase Live';
+      modeIndicator.className = 'badge badge-green';
+    } else if (mode === 'simulator') {
+      modeIndicator.textContent = 'Simulator Mode';
+      modeIndicator.className = 'badge badge-blue';
+      banner.className = 'config-banner sim-active';
+      banner.classList.remove('hidden');
+      banner.innerHTML = '<div><strong>Simulator Mode:</strong> Registrations are stored locally in your browser so you can test Admin approval immediately.</div>';
+    } else {
+      modeIndicator.textContent = 'Setup Required';
+      modeIndicator.className = 'badge badge-orange';
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div><strong>Firebase Not Configured:</strong> Configure <code class="mono">assets/js/firebase-config.js</code> for real accounts, or preview locally.</div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="launch-sim-btn">Enable Local Simulator</button>
+        </div>
+      `;
+      banner.querySelector('#launch-sim-btn').onclick = () => {
+        setSimulatorMode(true);
+        window.location.reload();
+      };
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.classList.remove('visible');
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm').value;
+
+      if (name.length < 2) return showError('Please enter your full name.');
+      if (!email) return showError('Please enter a valid email address.');
+      if (password.length < 6) return showError('Password must be at least 6 characters.');
+      if (password !== confirm) return showError('Passwords do not match.');
+      if (mode === 'unconfigured') {
+        return showError('Firebase is not configured yet. Update firebase-config.js or enable Local Simulator.');
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      try {
+        await registerUser(name, email, password);
+        window.location.href = './pending.html';
+      } catch (err) {
+        showError(mapAuthError(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Registration';
+      }
+    });
+  </script>
+</body>
+</html>

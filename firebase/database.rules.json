@@ -1,0 +1,183 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "devices": {
+      "$deviceId": {
+        "telemetry": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)",
+          ".validate": "newData.hasChildren(['temperature', 'sensorStatus', 'timestamp'])",
+          "temperature": {
+            ".validate": "newData.isNumber() && newData.val() >= -200 && newData.val() <= 150"
+          },
+          "ambientTemperature": {
+            ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 100"
+          },
+          "humidity": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "tempDiff": {
+            ".validate": "newData.isNumber() && newData.val() >= -150 && newData.val() <= 200"
+          },
+          "dhtStatus": {
+            ".validate": "newData.isString() && (newData.val() === 'OK' || newData.val() === 'ERROR' || newData.val() === 'INIT' || newData.val() === 'DISCONNECTED')"
+          },
+          "sensorStatus": {
+            ".validate": "newData.isString() && (newData.val() === 'OK' || newData.val() === 'DISCONNECTED' || newData.val() === 'ERROR' || newData.val() === 'INVALID')"
+          },
+          "timestamp": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+
+        "status": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)",
+          "compressor": { ".validate": "newData.isBoolean()" },
+          "pump": { ".validate": "newData.isBoolean()" },
+          "fan": { ".validate": "newData.isBoolean()" },
+          "buzzer": { ".validate": "newData.isBoolean()" },
+          "online": { ".validate": "newData.isBoolean()" },
+          "sensorError": { ".validate": "newData.isBoolean()" },
+          "emergencyStopped": { ".validate": "newData.isBoolean()" },
+          "operatingMode": { ".validate": "newData.isString() && (newData.val() === 'AUTO' || newData.val() === 'MANUAL')" },
+          "cycleState": { ".validate": "newData.isString() && newData.val().length <= 32" },
+          "remainingSeconds": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+          "minOffRemainingSeconds": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+          "pumpRemainingSeconds": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
+          "totalCycles": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        },
+
+        "config": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          ".write": "auth != null && auth.token.admin === true",
+          ".validate": "newData.hasChildren(['temperatureThreshold', 'compressorOnDuration', 'compressorOffDuration', 'minimumCompressorOffTime', 'pumpTimeout'])",
+          "temperatureThreshold": {
+            ".validate": "newData.isNumber() && newData.val() >= -50 && newData.val() <= 50"
+          },
+          "compressorOnDuration": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 7200"
+          },
+          "compressorOffDuration": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 7200"
+          },
+          "minimumCompressorOffTime": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 3600"
+          },
+          "pumpTimeout": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 3600"
+          },
+          "maxManualCompressorDuration": {
+            ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 3600"
+          },
+          "buzzerEnabled": { ".validate": "newData.isBoolean()" },
+          "buzzerAlertThreshold": { ".validate": "newData.isBoolean()" },
+          "buzzerAlertCycle": { ".validate": "newData.isBoolean()" },
+          "buzzerAlertFault": { ".validate": "newData.isBoolean()" },
+          "operatingMode": { ".validate": "newData.isString() && (newData.val() === 'AUTO' || newData.val() === 'MANUAL')" }
+        },
+
+        "commands": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId)",
+          "compressor": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['cmdId', 'action', 'pinHash', 'requestedBy', 'expiresAt']) && (auth.token.deviceId === $deviceId || newData.child('requestedBy').val() === auth.uid) && newData.child('pinHash').isString() && newData.child('pinHash').val().length === 64 && (newData.child('action').val() === 'ON' || newData.child('action').val() === 'OFF' || newData.child('action').val() === 'EXIT_MANUAL' || newData.child('action').val() === 'VERIFY_PIN'))"
+          },
+          "pump": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['cmdId', 'action', 'requestedBy', 'expiresAt']) && (auth.token.deviceId === $deviceId || newData.child('requestedBy').val() === auth.uid) && (newData.child('action').val() === 'ON' || newData.child('action').val() === 'OFF'))"
+          },
+          "fan": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['cmdId', 'action', 'requestedBy', 'expiresAt']) && (auth.token.deviceId === $deviceId || newData.child('requestedBy').val() === auth.uid) && (newData.child('action').val() === 'ON' || newData.child('action').val() === 'OFF'))"
+          },
+          "emergencyStop": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['cmdId', 'action', 'requestedBy', 'expiresAt']) && (auth.token.deviceId === $deviceId || newData.child('requestedBy').val() === auth.uid) && (newData.child('action').val() === 'STOP' || newData.child('action').val() === 'RESET'))"
+          },
+          "buzzerTest": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['cmdId', 'action', 'requestedBy', 'expiresAt']) && (auth.token.deviceId === $deviceId || newData.child('requestedBy').val() === auth.uid))"
+          }
+        },
+
+        "commandAcks": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)"
+        },
+
+        "history": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          "temperature": {
+            "$pushId": {
+              ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)",
+              ".validate": "newData.hasChildren(['temperature', 'sensorStatus', 'timestamp'])"
+            }
+          },
+          "cycles": {
+            "$pushId": {
+              ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)",
+              ".validate": "newData.hasChildren(['cycleNumber', 'startTime', 'status'])"
+            }
+          }
+        },
+
+        "alerts": {
+          ".read": "auth != null && (auth.token.admin === true || auth.token.deviceId === $deviceId || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+          "$alertId": {
+            ".write": "auth != null && (auth.token.deviceId === $deviceId || auth.token.admin === true)",
+            "acknowledged": {
+              ".write": "auth != null && data.parent().exists() && (auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+              ".validate": "newData.isBoolean()"
+            },
+            "acknowledgedBy": {
+              ".write": "auth != null && data.parent().exists() && (auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+              ".validate": "newData.isString()"
+            },
+            "acknowledgedAt": {
+              ".write": "auth != null && data.parent().exists() && (auth.token.admin === true || root.child('users').child(auth.uid).child('status').val() === 'approved')",
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
+    },
+
+    "users": {
+      ".read": "auth != null && auth.token.admin === true",
+      "$uid": {
+        ".read": "auth != null && (auth.token.admin === true || auth.uid === $uid)",
+        ".write": "auth != null && auth.token.admin === true",
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'approved' || newData.val() === 'rejected' || newData.val() === 'disabled')"
+        },
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'user' || newData.val() === 'admin')"
+        },
+        "lastLoginAt": {
+          ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('status').val() === 'approved'",
+          ".validate": "newData.isNumber()"
+        }
+      }
+    },
+
+    "registrations": {
+      ".read": "auth != null && auth.token.admin === true",
+      "$uid": {
+        ".read": "auth != null && (auth.token.admin === true || auth.uid === $uid)",
+        ".write": "auth != null && (auth.token.admin === true || (auth.uid === $uid && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('role').val() === 'user'))",
+        "email": { ".validate": "newData.isString() && newData.val().length > 4 && newData.val().length <= 160" },
+        "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 100" }
+      }
+    },
+
+    "auditLogs": {
+      ".read": "auth != null && auth.token.admin === true",
+      "$logId": {
+        ".write": "auth != null && (auth.token.admin === true || (!data.exists() && root.child('users').child(auth.uid).child('status').val() === 'approved' && newData.child('actorUid').val() === auth.uid))"
+      }
+    }
+  }
+}

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operator Dashboard — AERX WATER</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/aerx-favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/dashboard.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand brand-sm"><img src="./assets/images/aerx-logo.svg" alt="AERX WATER"></a>
+      </div>
+      <div class="sidebar-role-tag">
+        <span>Operator Portal</span>
+        <span class="mono" style="color:var(--aqua);">aerx_001</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard navigation">
+        <div class="nav-section-label">Monitoring</div>
+        <button type="button" class="sidebar-link active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button type="button" class="sidebar-link" data-view="monitoring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+          Live Monitoring
+        </button>
+        <button type="button" class="sidebar-link" data-view="controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+          Device Controls
+        </button>
+
+        <div class="nav-section-label">Insights</div>
+        <button type="button" class="sidebar-link" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Temperature Analytics
+        </button>
+        <button type="button" class="sidebar-link" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Cycle History
+        </button>
+        <button type="button" class="sidebar-link" data-view="alerts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Alerts &amp; Notifications
+          <span class="sidebar-badge orange hidden" id="nav-alerts-badge">0</span>
+        </button>
+
+        <div class="nav-section-label">Account</div>
+        <button type="button" class="sidebar-link" data-view="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+          Profile &amp; Logout
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebar-user-avatar">OP</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-user-name">Operator</div>
+            <div class="user-email" id="sidebar-user-email">—</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block" data-logout>Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="topbar-title">System Overview</h1>
+            <div class="page-sub" id="topbar-sub">Real-time atmospheric water telemetry &amp; automation summary</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-red" id="topbar-esp-badge"><span class="badge-dot"></span>ESP32 OFFLINE</span>
+          <span class="clock-pill" id="live-clock">--:--:--</span>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <div id="sim-mode-ribbon" class="mode-ribbon hidden"></div>
+        <div id="system-alert-ribbon" class="mode-ribbon hidden"></div>
+
+        <!-- VIEW: OVERVIEW (12 KPI Cards + FSM + Recent Alerts) -->
+        <section class="view-section active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card" id="kpi-card-temp">
+              <div class="kpi-top"><span class="kpi-label">Coil Temp</span><span class="badge badge-cyan">DS18B20</span></div>
+              <div class="kpi-value" id="kpi-temp">--.-°C</div>
+              <div class="kpi-meta" id="kpi-temp-meta">Sensor: Initializing</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-top"><span class="kpi-label">Env Temp</span><span class="badge badge-blue">DHT11</span></div>
+              <div class="kpi-value" id="kpi-env-temp">--.-°C</div>
+              <div class="kpi-meta" id="kpi-env-temp-meta">DHT11: Waiting</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Humidity</span><span class="badge badge-cyan">DHT11</span></div>
+              <div class="kpi-value" id="kpi-humidity">--.-%</div>
+              <div class="kpi-meta" id="kpi-humidity-meta">Relative ambient moisture</div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-top"><span class="kpi-label">Temp Diff (ΔT)</span><span class="badge badge-orange">Env − Coil</span></div>
+              <div class="kpi-value" id="kpi-temp-diff">--.-°C</div>
+              <div class="kpi-meta" id="kpi-temp-diff-meta">Needs both sensors OK</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-top"><span class="kpi-label">Temp Threshold</span><span class="badge badge-blue">Target</span></div>
+              <div class="kpi-value" id="kpi-threshold">--.-°C</div>
+              <div class="kpi-meta" id="kpi-threshold-meta">ON — / OFF —</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-top"><span class="kpi-label">Compressor (CH1)</span><span class="badge badge-red" id="kpi-comp-badge"><span class="badge-dot"></span>OFF</span></div>
+              <div class="kpi-value sm" id="kpi-comp">STOPPED</div>
+              <div class="kpi-meta" id="kpi-comp-meta">Mode: AUTO</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-top"><span class="kpi-label">Cooling Cycle</span><span class="badge badge-green" id="kpi-cycle-badge"><span class="badge-dot"></span>IDLE</span></div>
+              <div class="kpi-value sm" id="kpi-cycle">IDLE</div>
+              <div class="kpi-meta" id="kpi-cycle-meta">Autonomous ESP32 loop</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Countdown Timer</span><span class="badge badge-cyan">Live</span></div>
+              <div class="kpi-value" id="kpi-countdown">00:00</div>
+              <div class="kpi-meta" id="kpi-countdown-meta">Idle / waiting</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-top"><span class="kpi-label">Water Pump (CH2)</span><span class="badge badge-red" id="kpi-pump-badge"><span class="badge-dot"></span>OFF</span></div>
+              <div class="kpi-value sm" id="kpi-pump">OFF</div>
+              <div class="kpi-meta" id="kpi-pump-meta">Manual only</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-top"><span class="kpi-label">Cooling Fan (CH3)</span><span class="badge badge-red" id="kpi-fan-badge"><span class="badge-dot"></span>OFF</span></div>
+              <div class="kpi-value sm" id="kpi-fan">OFF</div>
+              <div class="kpi-meta" id="kpi-fan-meta">Manual relay channel 3</div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-top"><span class="kpi-label">Buzzer Status</span><span class="badge badge-blue" id="kpi-buzzer-badge"><span class="badge-dot"></span>STANDBY</span></div>
+              <div class="kpi-value sm" id="kpi-buzzer">SILENT</div>
+              <div class="kpi-meta" id="kpi-buzzer-meta">Alert patterns active</div>
+            </div>
+            <div class="kpi-card green">
+              <div class="kpi-top"><span class="kpi-label">ESP32 Status</span><span class="badge badge-red" id="kpi-esp-badge"><span class="badge-dot"></span>OFFLINE</span></div>
+              <div class="kpi-value sm" id="kpi-esp">OFFLINE</div>
+              <div class="kpi-meta" id="kpi-esp-meta">Awaiting heartbeat</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Last Sensor Update</span><span class="badge badge-blue">Sync</span></div>
+              <div class="kpi-value sm" id="kpi-last-update">Waiting...</div>
+              <div class="kpi-meta" id="kpi-last-update-meta">No packet yet</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Total Cycles</span><span class="badge badge-cyan">Counter</span></div>
+              <div class="kpi-value" id="kpi-cycles">0</div>
+              <div class="kpi-meta" id="kpi-cycles-meta">No completed cycles yet</div>
+            </div>
+            <div class="kpi-card orange">
+              <div class="kpi-top"><span class="kpi-label">System Alerts</span><span class="badge badge-green" id="kpi-alerts-badge"><span class="badge-dot"></span>Normal</span></div>
+              <div class="kpi-value" id="kpi-alerts">0</div>
+              <div class="kpi-meta" id="kpi-alerts-meta">0 total recorded</div>
+            </div>
+          </div>
+
+          <div class="panel mb-2">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Autonomous Compressor State Machine</h2>
+                <div class="panel-sub">Executed locally on ESP32 using non-blocking <code class="mono">millis()</code> timers</div>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <span class="badge badge-cyan" id="fsm-mode-badge">AUTO MODE</span>
+                <span class="badge badge-green" id="fsm-state-badge"><span class="badge-dot"></span>IDLE</span>
+              </div>
+            </div>
+            <div class="state-pipeline">
+              <div class="state-node active-idle" data-fsm-node="IDLE"><div class="st-code">STATE 1</div><div class="st-name">IDLE</div></div>
+              <div class="state-node" data-fsm-node="COOLING"><div class="st-code">STATE 2</div><div class="st-name">COOLING</div></div>
+              <div class="state-node" data-fsm-node="DRAINING_REST"><div class="st-code">STATE 3</div><div class="st-name">DRAINING / REST</div></div>
+              <div class="state-node" data-fsm-node="RESTART_EVAL"><div class="st-code">STATE 4</div><div class="st-name">RESTART</div></div>
+            </div>
+            <div class="countdown-box">
+              <div>
+                <div style="font-size:0.78rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em;" id="fsm-countdown-label">Waiting for threshold</div>
+                <div class="progress-bar" style="width:min(420px, 65vw);"><div class="progress-fill" id="fsm-progress"></div></div>
+              </div>
+              <div class="countdown-time" id="fsm-countdown">00:00</div>
+            </div>
+          </div>
+
+          <div class="grid-asym">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Live Temperature Trend</h2>
+                  <div class="panel-sub">Latest DS18B20 readings vs configured threshold</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-view="analytics">Full Analytics →</button>
+              </div>
+              <div class="chart-box sm"><canvas id="live-temp-chart"></canvas></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Recent Alerts</h2>
+                <button type="button" class="btn btn-ghost btn-sm" data-view="alerts">View All →</button>
+              </div>
+              <div class="alert-list" id="overview-alerts-list"><div class="empty-state">Loading alerts...</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: LIVE MONITORING -->
+        <section class="view-section" id="view-monitoring">
+          <div class="grid-asym">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">DS18B20 Thermal Gauge</h2>
+                  <div class="panel-sub">Live calibrated Celsius reading with 4.7KΩ pull-up diagnostics</div>
+                </div>
+                <span class="badge badge-green" id="gauge-sensor-status">OK</span>
+              </div>
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 220 185" aria-label="Temperature gauge">
+                  <defs>
+                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0077ff"/>
+                      <stop offset="50%" stop-color="#00e5ff"/>
+                      <stop offset="100%" stop-color="#2af5d6"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="gauge-track" d="M 35 155 A 82 82 0 1 1 185 155"/>
+                  <path class="gauge-fill" id="gauge-fill" d="M 35 155 A 82 82 0 1 1 185 155" stroke-dasharray="290" stroke-dashoffset="180"/>
+                  <text class="gauge-value" id="gauge-value" x="110" y="108" text-anchor="middle">--.-</text>
+                  <text class="gauge-unit" x="110" y="128" text-anchor="middle">°C CELSIUS</text>
+                  <text class="gauge-caption" x="110" y="156" text-anchor="middle">THRESHOLD: <tspan id="gauge-threshold">--.-°C</tspan></text>
+                </svg>
+                <div class="gauge-stats">
+                  <div class="gauge-stat-box"><span>Min</span><strong id="gauge-stat-min">--.-°C</strong></div>
+                  <div class="gauge-stat-box"><span>Avg</span><strong id="gauge-stat-avg">--.-°C</strong></div>
+                  <div class="gauge-stat-box"><span>Max</span><strong id="gauge-stat-max">--.-°C</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Hardware Diagnostics</h2>
+                <span class="badge badge-cyan">aerx_001</span>
+              </div>
+              <div class="spec-list">
+                <div class="spec-item"><span class="spec-key">Raw DS18B20 Reading</span><span class="spec-val" id="mon-sensor-raw">—</span></div>
+                <div class="spec-item"><span class="spec-key">Environmental Temp (DHT11)</span><span class="spec-val" id="mon-env-temp">—</span></div>
+                <div class="spec-item"><span class="spec-key">Relative Humidity (DHT11)</span><span class="spec-val" id="mon-humidity">—</span></div>
+                <div class="spec-item"><span class="spec-key">Temp Diff ΔT (Env − Coil)</span><span class="spec-val" id="mon-temp-diff">—</span></div>
+                <div class="spec-item"><span class="spec-key">DHT11 Sensor Status</span><span class="spec-val" id="mon-dht-status">Waiting</span></div>
+                <div class="spec-item"><span class="spec-key">Last Telemetry Update</span><span class="spec-val" id="mon-last-update">—</span></div>
+                <div class="spec-item"><span class="spec-key">Last ESP32 Heartbeat</span><span class="spec-val" id="mon-heartbeat">—</span></div>
+                <div class="spec-item"><span class="spec-key">Operating Mode</span><span class="spec-val" id="mon-mode">AUTO</span></div>
+                <div class="spec-item"><span class="spec-key">Min-OFF Safety Lock</span><span class="spec-val" id="mon-minoff">0s</span></div>
+                <div class="spec-item"><span class="spec-key">Wi-Fi Signal (RSSI)</span><span class="spec-val" id="mon-rssi">—</span></div>
+                <div class="spec-item"><span class="spec-key">ESP32 Uptime</span><span class="spec-val" id="mon-uptime">—</span></div>
+                <div class="spec-item"><span class="spec-key">Firmware Version</span><span class="spec-val" id="mon-fw">—</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DEVICE CONTROLS -->
+        <section class="view-section" id="view-controls">
+          <div class="estop-bar">
+            <div>
+              <h2 style="color:var(--status-red); font-size:1.15rem; margin-bottom:0.2rem;">Emergency Stop Control</h2>
+              <div style="font-size:0.86rem; color:var(--text-secondary);" id="estop-status-text">Immediately cuts power to Compressor, Water Pump, and Cooling Fan relays on the ESP32.</div>
+            </div>
+            <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-danger btn-lg" id="btn-emergency-stop">EMERGENCY STOP</button>
+              <button type="button" class="btn btn-success btn-lg hidden" id="btn-emergency-reset">Reset &amp; Clear Stop</button>
+            </div>
+          </div>
+
+          <div class="info-note mb-2">
+            <strong>Confirmed State Protocol:</strong> Buttons send an authenticated, timestamped command with a unique ID. Relay badges only flip to <strong style="color:var(--status-green);">ON</strong> after the ESP32 validates safety rules, switches the physical GPIO, and writes an acknowledgement back to Firebase.
+          </div>
+
+          <div class="grid-3">
+            <!-- Relay 1: Compressor -->
+            <div class="relay-card is-locked" id="relay-card-compressor">
+              <div class="relay-head">
+                <div>
+                  <div class="relay-channel">Relay Channel 1</div>
+                  <div class="relay-name">Compressor</div>
+                </div>
+                <span class="badge badge-red" id="ctrl-comp-badge"><span class="badge-dot"></span>OFF</span>
+              </div>
+              <p class="relay-desc">Primary refrigeration loop. Automatic temperature control or PIN-protected manual override with safety time limit.</p>
+              <div class="relay-telemetry">
+                <div class="relay-row"><span>Operating Mode</span><strong id="ctrl-comp-mode">AUTO</strong></div>
+                <div class="relay-row"><span>Min-OFF Lock</span><strong id="ctrl-comp-minoff">READY</strong></div>
+                <div class="relay-row"><span>Manual Max Run</span><strong id="ctrl-comp-maxrun">600s</strong></div>
+              </div>
+              <div id="manual-comp-locked">
+                <button type="button" class="btn btn-warning btn-block" id="btn-unlock-manual-comp">Manual Compressor Control (PIN)</button>
+              </div>
+              <div id="manual-comp-unlocked" class="hidden" style="display:flex; flex-direction:column; gap:0.6rem;">
+                <div class="relay-actions">
+                  <button type="button" class="btn btn-success" id="btn-comp-on">Turn ON</button>
+                  <button type="button" class="btn btn-danger" id="btn-comp-off">Turn OFF</button>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-exit-manual">Exit Manual Mode (Return to AUTO)</button>
+              </div>
+              <div class="ack-status" id="ack-compressor">Ready — awaiting command.</div>
+            </div>
+
+            <!-- Relay 2: Water Pump -->
+            <div class="relay-card" id="relay-card-pump">
+              <div class="relay-head">
+                <div>
+                  <div class="relay-channel">Relay Channel 2</div>
+                  <div class="relay-name">Water Pump</div>
+                </div>
+                <span class="badge badge-red" id="ctrl-pump-badge"><span class="badge-dot"></span>OFF</span>
+              </div>
+              <p class="relay-desc">Manual ON/OFF only — no automatic temperature trigger. Protected by configurable continuous-run safety timeout.</p>
+              <div class="relay-telemetry">
+                <div class="relay-row"><span>Mode</span><strong>MANUAL ONLY</strong></div>
+                <div class="relay-row"><span>Safety Timeout</span><strong id="ctrl-pump-remaining">180s max</strong></div>
+              </div>
+              <div class="relay-actions">
+                <button type="button" class="btn btn-success" id="btn-pump-on">Turn ON</button>
+                <button type="button" class="btn btn-danger" id="btn-pump-off">Turn OFF</button>
+              </div>
+              <div class="ack-status" id="ack-pump">Ready — awaiting command.</div>
+            </div>
+
+            <!-- Relay 3: 12V Cooling Fan -->
+            <div class="relay-card" id="relay-card-fan">
+              <div class="relay-head">
+                <div>
+                  <div class="relay-channel">Relay Channel 3</div>
+                  <div class="relay-name">12V Cooling Fan</div>
+                </div>
+                <span class="badge badge-red" id="ctrl-fan-badge"><span class="badge-dot"></span>OFF</span>
+              </div>
+              <p class="relay-desc">Manual ON/OFF condenser airflow control. Assists heat rejection and coil moisture capture.</p>
+              <div class="relay-telemetry">
+                <div class="relay-row"><span>Mode</span><strong>MANUAL ONLY</strong></div>
+                <div class="relay-row"><span>Supply</span><strong>12V DC</strong></div>
+              </div>
+              <div class="relay-actions">
+                <button type="button" class="btn btn-success" id="btn-fan-on">Turn ON</button>
+                <button type="button" class="btn btn-danger" id="btn-fan-off">Turn OFF</button>
+              </div>
+              <div class="ack-status" id="ack-fan">Ready — awaiting command.</div>
+            </div>
+          </div>
+
+          <div class="panel mt-2">
+            <div class="panel-header" style="margin-bottom:0.4rem;">
+              <div>
+                <h3 class="panel-title">Emergency &amp; Acoustic Diagnostics</h3>
+                <div class="panel-sub">Verify the ESP32 active piezo buzzer chime pattern without disturbing relay states.</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-buzzer-test">Test Buzzer Chime</button>
+            </div>
+            <div class="ack-status mt-1" id="ack-emergencyStop">Emergency Stop status: Normal.</div>
+          </div>
+        </section>
+
+        <!-- VIEW: TEMPERATURE ANALYTICS -->
+        <section class="view-section" id="view-analytics">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Readings</div><div class="kpi-value" id="analytics-count">0</div></div>
+            <div class="kpi-card blue"><div class="kpi-label">Minimum</div><div class="kpi-value" id="analytics-min">--.-°C</div></div>
+            <div class="kpi-card green"><div class="kpi-label">Average</div><div class="kpi-value" id="analytics-avg">--.-°C</div></div>
+            <div class="kpi-card orange"><div class="kpi-label">At/Below Threshold</div><div class="kpi-value" id="analytics-below-threshold">0%</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Historical DS18B20 Temperature Profile</h2>
+                <div class="panel-sub">Max recorded: <span class="mono" id="analytics-max">--.-°C</span></div>
+              </div>
+              <div class="filter-group">
+                <button type="button" class="chip-btn" data-chart-range="1h">1H</button>
+                <button type="button" class="chip-btn" data-chart-range="6h">6H</button>
+                <button type="button" class="chip-btn" data-chart-range="24h">24H</button>
+                <button type="button" class="chip-btn active" data-chart-range="all">All</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="export-temp-csv">Export CSV</button>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="analytics-temp-chart"></canvas></div>
+          </div>
+        </section>
+
+        <!-- VIEW: CYCLE HISTORY -->
+        <section class="view-section" id="view-history">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Cooling Cycle History</h2>
+                <div class="panel-sub">Every recorded compressor ON/OFF cycle logged by ESP32</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="export-cycles-csv">Export CSV</button>
+            </div>
+            <div class="table-toolbar">
+              <input class="form-input" style="max-width:260px;" type="search" id="cycle-search" placeholder="Search cycle #, status, mode...">
+              <select class="form-select" style="max-width:170px;" id="cycle-mode-filter">
+                <option value="all">All Modes</option>
+                <option value="AUTO">AUTO</option>
+                <option value="MANUAL">MANUAL</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Cycle</th><th>Start Time</th><th>Temp (Start → End)</th><th>ON Time</th><th>Rest Time</th><th>Mode</th><th>Status</th></tr>
+                </thead>
+                <tbody id="cycles-table-body"><tr><td colspan="7" class="empty-state">Loading cycles...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: ALERTS -->
+        <section class="view-section" id="view-alerts">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Alerts &amp; Notifications</h2>
+                <div class="panel-sub">Threshold hits, sensor failures, cycle events &amp; emergency stops</div>
+              </div>
+              <div class="filter-group">
+                <button type="button" class="chip-btn active" data-alert-filter="all">All</button>
+                <button type="button" class="chip-btn" data-alert-filter="unacked">Unacknowledged</button>
+                <button type="button" class="chip-btn" data-alert-filter="critical">Critical</button>
+                <button type="button" class="chip-btn" data-alert-filter="warning">Warning</button>
+              </div>
+            </div>
+            <div class="alert-list" id="alerts-list"><div class="empty-state">Loading alerts...</div></div>
+          </div>
+        </section>
+
+        <!-- VIEW: PROFILE -->
+        <section class="view-section" id="view-profile">
+          <div class="panel" style="max-width:680px;">
+            <div class="profile-hero">
+              <div class="profile-avatar-lg" id="profile-avatar-lg">OP</div>
+              <div>
+                <h2 id="profile-name">Operator</h2>
+                <div class="mono" style="color:var(--text-secondary); font-size:0.88rem;" id="profile-email">—</div>
+                <span class="badge badge-cyan mt-1" id="profile-role">Approved Operator</span>
+              </div>
+            </div>
+            <div class="spec-list">
+              <div class="spec-item"><span class="spec-key">Firebase UID</span><span class="spec-val" id="profile-uid">—</span></div>
+              <div class="spec-item"><span class="spec-key">Assigned Device</span><span class="spec-val">aerx_001</span></div>
+              <div class="spec-item"><span class="spec-key">Connection Mode</span><span class="spec-val" id="profile-mode">—</span></div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.4rem;">
+              <button type="button" class="btn btn-secondary" id="profile-reset-pw">Send Password Reset Email</button>
+              <button type="button" class="btn btn-danger" data-logout>Sign Out</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Manual Compressor PIN Modal -->
+  <div class="modal-overlay" id="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="pin-modal-title">Manual Compressor Authorization</h3>
+        <button type="button" class="modal-close" data-close-pin aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:0.87rem; color:var(--text-secondary); margin-bottom:1.1rem;">
+        Enter the hardware authorization PIN. The PIN is hashed client-side with SHA-256 and verified directly by the ESP32 before Relay 1 can switch.
+      </p>
+      <div class="form-error" id="pin-error"></div>
+      <form id="pin-form" autocomplete="off">
+        <input type="password" inputmode="numeric" maxlength="8" class="form-input pin-input" id="pin-input" placeholder="••••" required>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-pin>Cancel</button>
+          <button type="submit" class="btn btn-primary">Verify on ESP32</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { resolveSession } from './assets/js/auth.js';
+    import { mountSharedPortal } from './assets/js/dashboard.js';
+
+    const session = await resolveSession({ requireRole: 'approved' });
+    mountSharedPortal(session);
+  </script>
+</body>
+</html>

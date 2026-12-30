@@ -1,0 +1,63 @@
+{
+  "devices": {
+    "aerx_001": {
+      "telemetry": {
+        "temperature": 24.5,
+        "ambientTemperature": 28.0,
+        "humidity": 65.0,
+        "tempDiff": 3.5,
+        "dhtStatus": "OK",
+        "sensorStatus": "OK",
+        "timestamp": 1735560000000
+      },
+      "status": {
+        "compressor": false,
+        "pump": false,
+        "fan": false,
+        "buzzer": false,
+        "buzzerPattern": "IDLE",
+        "operatingMode": "AUTO",
+        "cycleState": "IDLE",
+        "remainingSeconds": 0,
+        "phaseTotalSeconds": 0,
+        "totalCycles": 0,
+        "lastCycleAt": 0,
+        "online": false,
+        "lastHeartbeat": 0,
+        "sensorError": false,
+        "emergencyStopped": false,
+        "minOffRemainingSeconds": 0,
+        "pumpRemainingSeconds": 0,
+        "firmwareVersion": "1.0.0",
+        "wifiRssi": 0,
+        "uptimeSeconds": 0,
+        "activeCommandId": ""
+      },
+      "config": {
+        "temperatureThreshold": -20.0,
+        "compressorOnDuration": 300,
+        "compressorOffDuration": 120,
+        "minimumCompressorOffTime": 60,
+        "pumpTimeout": 180,
+        "maxManualCompressorDuration": 600,
+        "buzzerEnabled": true,
+        "buzzerAlertThreshold": true,
+        "buzzerAlertCycle": true,
+        "buzzerAlertFault": true,
+        "operatingMode": "AUTO",
+        "updatedAt": 1735560000000,
+        "updatedBy": "initial-import"
+      },
+      "commands": {},
+      "commandAcks": {},
+      "history": {
+        "temperature": {},
+        "cycles": {}
+      },
+      "alerts": {}
+    }
+  },
+  "users": {},
+  "registrations": {},
+  "auditLogs": {}
+}

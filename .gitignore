@@ -1,0 +1,11 @@
+# Never commit real credentials or private keys!
+assets/js/env-config.js
+*service-account*.json
+*.pem
+.vercel
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
